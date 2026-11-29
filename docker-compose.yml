@@ -7,7 +7,8 @@ services:
       POSTGRES_PASSWORD: getit
       POSTGRES_DB: getit
     ports:
-      - '5432:5432'
+      # DB_PORT in .env changes the laptop-side port (e.g. 5433 when another PostgreSQL already uses 5432).
+      - '${DB_PORT:-5432}:5432'
     volumes:
       - getit-db:/var/lib/postgresql/data
       - ./server/prisma/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro

@@ -1,5 +1,5 @@
 // npm run secrets — replace the example JWT_SECRET / DEVICE_SALT in .env with strong random values.
-// Needed before the app is reachable from outside (npm run share, hosting): the example values are
+// Needed before the app is reachable from outside (hosting): the example values are
 // public in the repository, so anyone could forge an instructor login with them.
 // After changing them: restart the server and log in again. Do it before a lecture, not during one
 // (a new DEVICE_SALT makes phones that already joined count as new devices).

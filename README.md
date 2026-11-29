@@ -15,7 +15,7 @@ Senior project. Stack: React 19 + Vite + Tailwind v4 + shadcn/ui · Express 5 + 
 3. [Quick start (first time)](#quick-start-first-time)
 4. [Every day: start the app](#every-day-start-the-app)
 5. [Running a lecture](#running-a-lecture)
-6. [Phones on a laptop demo (`npm run share`)](#phones-on-a-laptop-demo-npm-run-share)
+6. [Phones and the QR code](#phones-and-the-qr-code)
 7. [AI helpers (optional)](#ai-helpers-optional)
 8. [Configuration (`.env`)](#configuration-env)
 9. [Commands](#commands)
@@ -184,42 +184,21 @@ The full live demo script for the presentation is in `docs/07-demo-script.md`.
 
 ---
 
-## Phones on a laptop demo (`npm run share`)
+## Phones and the QR code
 
-Phones can't open `localhost`. `npm run share` gives the app a temporary public **https** address through a free **Cloudflare quick tunnel** (no account, works on campus Wi-Fi). The QR code and the projector switch to it automatically — you keep working on `localhost`.
+The QR code and the projector's “go to …” line use the address that **your browser** has open. So:
 
-**Once, before sharing:**
+- **Online (recommended for the lecture):** deploy the app (see [Deploy](#deploy)) and open its **https** address on the laptop — the QR works on every phone, on any network.
+- **Same Wi-Fi only:** run `npm run dev -w server` and `npm run dev:host -w client`, then open `http://<laptop-ip>:5173` on the laptop (not `localhost`). Campus and public Wi-Fi often block phone-to-laptop connections, so test this before relying on it.
+- On `http://localhost:5173` the QR points to `localhost`, which phones can't open — fine for working alone, not for a class.
 
-1. Install `cloudflared`: `winget install --id Cloudflare.cloudflared` (Windows, then open a new terminal) or `brew install cloudflared` (macOS).
-2. Replace the example secrets (they are public in this repo — anyone could fake an instructor login with them):
+Before the app is reachable by anyone else, replace the example secrets (they are public in this repo — anyone could fake an instructor login with them). The production server refuses to start with the example values.
 
 ```bash
 npm run secrets
 ```
 
-Then restart the app and log in again. Do this **before** a lecture, not during one (phones that already joined would count as new devices). `npm run share` and the production server refuse to start with the example secrets.
-
-**For the lecture** (production build — faster, and it doesn't expose development tools):
-
-```bash
-npm run build
-```
-
-```bash
-npm start
-```
-
-and in a second terminal:
-
-```bash
-npm run share
-```
-
-It prints an address like `https://xyz.trycloudflare.com`. Keep the window open; `Ctrl + C` stops sharing. (`npm run share` also works with `npm run dev` for a quick test.)
-
-**What is exposed:** only this app — no other files or ports on the laptop — and **not** your IP or home address (the laptop connects out to Cloudflare; phones only see the `trycloudflare.com` name). The link is random and stops working when you stop sharing. Anyone with the link can open the login page, so use your **own instructor account**, not the public demo password.
-
-Alternatives: same Wi-Fi only — `npm run dev:host -w client` and open `http://<laptop-ip>:5173` (campus networks often block this); or deploy online (see [Deploy](#deploy)) and set `PUBLIC_URL`.
+Then restart the app and log in again. Do this **before** a lecture, not during one (phones that already joined would count as new devices).
 
 ---
 
@@ -264,7 +243,6 @@ Copy `.env.example` to `.env`. Never commit `.env`.
 | `CLIENT_ORIGIN` | — | Dev client address (default `http://localhost:5173`) |
 | `GEMINI_API_KEY` | optional | Enables the AI helpers |
 | `GEMINI_MODEL` | optional | Empty = `gemini-flash-latest` |
-| `PUBLIC_URL` | optional | Public https address for the QR (hosting). `npm run share` sets one automatically |
 | `AI_FAKE` | tests only | `1` = a fake AI for the end-to-end tests (ignored in production) |
 
 ---
@@ -275,7 +253,6 @@ Copy `.env.example` to `.env`. Never commit `.env`.
 |---|---|
 | `npm run dev` | Server on :4000 (tsx watch) + client on :5173 (Vite, proxies `/api` and `/socket.io`) |
 | `npm run build` then `npm start` | Production: one Node service on :4000 serves the API, Socket.io and the built client (login cookie is `Secure`: use `localhost` or HTTPS) |
-| `npm run share` | Public https link for phones through a Cloudflare tunnel (see above) |
 | `npm run secrets` | Replace the example `JWT_SECRET` / `DEVICE_SALT` in `.env` with strong random values |
 | `npm run dev:host -w client` | Client reachable on your Wi-Fi at `http://<laptop-ip>:5173` (run the server with `npm run dev -w server`) |
 | `npm run db:migrate` / `db:deploy` / `db:seed` / `db:reset` | Prisma: create/update tables, deploy migrations, demo data, reset (loads the root `.env`) |
@@ -316,7 +293,7 @@ client/    React app
   src/features/   auth, dashboard, session-instructor (+ ai/), present, student, takeaway, report
   src/components/ ui (shadcn), brand (logo), layout
 e2e/       Playwright tests (+ fixtures: sample PDF / PowerPoint / Word / HTML)
-scripts/   share (tunnel), secrets, smoke check
+scripts/   secrets, smoke check
 docs/      spec, data model, API, realtime contract, UI guide, plan, demo script, deployment, definition of done
 brand/     logo vectors, icons, theme tokens (source of truth)
 reference/ the old MVP: screenshots + logic that was ported (read-only)
@@ -343,9 +320,7 @@ reference/ the old MVP: screenshots + logic that was ported (read-only)
 | AI buttons don't appear | `GEMINI_API_KEY` is empty or the server wasn't restarted after editing `.env` |
 | "The AI is busy right now (free limit reached)" / "Today's free AI limit is used up" | Free-tier Gemini quota: wait a minute / until tomorrow, or enable billing on the key |
 | "The AI key isn't valid" | Check `GEMINI_API_KEY` in `.env`, restart |
-| Phones can't open the QR link | You're on `localhost`: run `npm run share` (see above) |
-| `npm run share`: "Not sharing yet: your .env still uses the example secrets" | `npm run secrets`, restart the app, run `npm run share` again |
-| `npm run share`: "cloudflared is not installed" | `winget install --id Cloudflare.cloudflared`, open a new terminal |
+| Phones can't open the QR link | The laptop is on `localhost`: open the deployed https address instead (or your laptop's Wi-Fi address, see [Phones and the QR code](#phones-and-the-qr-code)) |
 
 ---
 

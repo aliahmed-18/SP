@@ -77,7 +77,6 @@ Instructor only. They **propose**; nothing is written until the instructor appli
 | POST | `/activities/:id/ai/grade` | **Grade with AI** (one click): a closed Explain's untagged answers get Correct / Partial / Misconception on the server (the instructor's own tags are never changed); returns `{ graded, counts, groups: { label, tag, count }[], changedIds }` — the page shows what the AI found and offers Undo (clear `changedIds` through the normal tag endpoint) |
 
 ## Laptop demo
-| GET | `/public/config` | `{ publicUrl }`: where phones should go (QR, projector "go to …"): `PUBLIC_URL`, else the tunnel address `npm run share` saved in `.getit-public-url` (https only), else null (the page uses its own address) |
 
 ## Health
 | GET | `/health` | `{ ok: true, db: true }` — used by the hosting platform and before the demo |

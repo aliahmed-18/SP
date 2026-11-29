@@ -5,7 +5,6 @@ import { instructorId, requireInstructor } from '../auth/middleware';
 import { env, isProd } from '../env';
 import { HttpError } from '../lib/errors';
 import { lectureIcs } from '../lib/ics';
-import { publicUrl } from '../lib/public-url';
 import { parse } from '../lib/validate';
 import { buildHostState, emitHostSnapshot, safeEmit } from '../realtime/broadcast';
 import { ownedSession } from '../services/qa-access';
@@ -80,7 +79,7 @@ sessionsRouter.get('/sessions/:id/calendar.ics', async (req, res) => {
   const s = await ownedSession(instructorId(res), id);
   if (!s.scheduledFor)
     throw new HttpError(409, 'NOT_SCHEDULED', 'This lecture was not planned in the calendar.');
-  const baseUrl = publicUrl() ?? (isProd ? `${req.protocol}://${req.get('host')}` : env.CLIENT_ORIGIN);
+  const baseUrl = isProd ? `${req.protocol}://${req.get('host')}` : env.CLIENT_ORIGIN;
   res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename="getit-${s.code.toLowerCase()}.ics"`);
   res.send(

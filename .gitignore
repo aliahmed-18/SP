@@ -9,4 +9,3 @@ test-results/
 *.log
 .DS_Store
 .vite/
-.getit-public-url

@@ -83,7 +83,7 @@ test('register → course → start session → 2 phones join → live joined co
 test('seeded demo account logs in and sees last week’s lecture', async ({ page }) => {
   await page.goto('/login');
   await page.getByLabel('Email').fill('demo@getit.app');
-  await page.getByLabel('Password').fill('getit-demo-2026');
+  await page.getByLabel('Password').fill(process.env.DEMO_PASSWORD || 'getit-demo-2026');
   await page.getByRole('button', { name: 'Log in' }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await page

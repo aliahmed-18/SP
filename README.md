@@ -243,6 +243,7 @@ Copy `.env.example` to `.env`. Never commit `.env`.
 | `CLIENT_ORIGIN` | — | Dev client address (default `http://localhost:5173`) |
 | `GEMINI_API_KEY` | optional | Enables the AI helpers |
 | `GEMINI_MODEL` | optional | Empty = `gemini-flash-latest` |
+| `DEMO_PASSWORD` | in production | Password of the demo account (`npm run db:seed`); locally empty = `getit-demo-2026` |
 | `AI_FAKE` | tests only | `1` = a fake AI for the end-to-end tests (ignored in production) |
 
 ---
@@ -303,7 +304,16 @@ reference/ the old MVP: screenshots + logic that was ported (read-only)
 
 ## Deploy
 
-`render.yaml` is a ready **Render** Blueprint (web service + PostgreSQL 16; secrets are generated for you). Add `GEMINI_API_KEY` in the dashboard if you want the AI helpers. Details, alternatives and the pre-demo checklist: `docs/08-deployment.md`. After deploying: `npm run smoke -- https://your-app.onrender.com`.
+The code lives on GitHub; **Render** runs it (GitHub Pages can't: Getit needs a Node.js server, WebSockets and a database). `render.yaml` sets up everything: a web service and a PostgreSQL 16 database on **free** plans, generated secrets, migrations and the demo data on every deploy.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/aliahmed-18/SP)
+
+1. Click the button (or in Render: **New → Blueprint** → pick this repository). Sign in with GitHub and allow Render to read the repository.
+2. Render asks for two values: `DEMO_PASSWORD` (your own password for the demo account `demo@getit.app`) and `GEMINI_API_KEY` (optional — leave empty to hide the AI helpers). Click **Apply**.
+3. Wait for the first deploy (a few minutes), then open the address Render shows, e.g. `https://getit-xxxx.onrender.com`. Log in as `demo@getit.app` with your `DEMO_PASSWORD`, or create an account.
+4. Check it: `npm run smoke -- https://getit-xxxx.onrender.com`, then join from a phone on mobile data.
+
+Every push to the deployed branch redeploys automatically. Free-plan limits: the service sleeps after 15 minutes without visitors (the next visit takes about a minute — open the site 10 minutes before a lecture), and the free database expires 30 days after it is created. For the presentation week, switch the service to **Starter** (always on) in the Render dashboard. More detail and the pre-demo checklist: `docs/08-deployment.md`.
 
 ---
 

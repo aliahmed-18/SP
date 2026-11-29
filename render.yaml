@@ -1,13 +1,20 @@
-# Render Blueprint (docs/08): one always-on Node service (API + Socket.io + built client) + Postgres 16.
-# Nothing is created until you open this repo in Render → "New → Blueprint" and confirm.
-# Pick paid / always-on plans for the demo: free web services sleep when idle (cold start ~1 min).
+# Render Blueprint (docs/08): one Node service (API + Socket.io + built client) + PostgreSQL 16.
+# Nothing is created until you open this repo in Render ("Deploy to Render" in the README, or
+# New → Blueprint) and confirm. Render redeploys by itself after every push to the deployed branch.
+#
+# Free plans (no cost) — know their limits:
+#   - the web service sleeps after 15 minutes without traffic; the next visit takes ~1 minute to wake it
+#     (open the site 10 minutes before a lecture; a running lecture keeps it awake);
+#   - the free database expires 30 days after it is created (then upgrade it or create a new one).
+# For the presentation week, switch the web service to "starter" (always on) in the Render dashboard.
 services:
   - type: web
     name: getit
     runtime: node
-    plan: starter
+    plan: free
     region: frankfurt # closest Render region to Bahrain; change if needed
-    buildCommand: npm ci --include=dev && npm run build && npm run db:deploy
+    # Build the client, apply the database migrations, then load the demo data (safe to run every deploy).
+    buildCommand: npm ci --include=dev && npm run build && npm run db:deploy && npm run db:seed
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
@@ -20,14 +27,16 @@ services:
           name: getit-db
           property: connectionString
       - key: JWT_SECRET
-        generateValue: true
+        generateValue: true # strong random value, never the public example
       - key: DEVICE_SALT
         generateValue: true
-      - key: CLIENT_ORIGIN
-        sync: false # set to the service URL, e.g. https://getit.onrender.com
+      - key: DEMO_PASSWORD
+        sync: false # Render asks for it once: the password of the demo account demo@getit.app
+      - key: GEMINI_API_KEY
+        sync: false # optional: leave empty to hide the AI helpers
 
 databases:
   - name: getit-db
-    plan: basic-256mb
+    plan: free
     region: frankfurt
     postgresMajorVersion: '16'

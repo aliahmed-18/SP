@@ -5,7 +5,11 @@ import { createHash } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../src/db';
 
-const DEMO = { name: 'Dr. Demo', email: 'demo@getit.app', password: 'getit-demo-2026' };
+// The demo password: DEMO_PASSWORD if set. Locally it defaults to the documented one; in production the
+// public default is never used (anyone could log in with it), so without DEMO_PASSWORD there is no demo account.
+const DEMO_PASSWORD =
+  process.env.DEMO_PASSWORD?.trim() || (process.env.NODE_ENV === 'production' ? '' : 'getit-demo-2026');
+const DEMO = { name: 'Dr. Demo', email: 'demo@getit.app', password: DEMO_PASSWORD };
 const ID = {
   course: '00000000-0000-4000-8000-000000000001',
   session: '00000000-0000-4000-8000-000000000002',
@@ -21,6 +25,11 @@ const devices = Array.from({ length: 40 }, (_, i) =>
 const minutesAfter = (start: Date, min: number) => new Date(start.getTime() + min * 60_000);
 
 async function main() {
+  if (!DEMO.password) {
+    console.log('[seed] DEMO_PASSWORD is not set: no demo account in production (create your own account).');
+    return;
+  }
+  if (DEMO.password.length < 8) throw new Error('DEMO_PASSWORD must be at least 8 characters.');
   const passwordHash = await bcrypt.hash(DEMO.password, 10);
   const instructor = await prisma.instructor.upsert({
     where: { email: DEMO.email },
@@ -277,7 +286,8 @@ async function main() {
     },
   });
 
-  console.log(`[seed] Demo instructor: ${DEMO.email} / ${DEMO.password}`);
+  const shown = process.env.NODE_ENV === 'production' ? '(password from DEMO_PASSWORD)' : DEMO.password;
+  console.log(`[seed] Demo instructor: ${DEMO.email} / ${shown}`);
   console.log(
     '[seed] Course "ITCS 444 — Mobile Development" with one ended lecture (questions, topics, results, Take-away).',
   );

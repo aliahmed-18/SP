@@ -26,7 +26,8 @@
     "db:reset": "npm run db:reset -w server",
     "load-test": "npm run load-test -w server --",
     "smoke": "node scripts/smoke.mjs",
-    "secrets": "node scripts/secrets.mjs"
+    "secrets": "node scripts/secrets.mjs",
+    "doctor": "node scripts/doctor.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

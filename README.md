@@ -255,6 +255,7 @@ Copy `.env.example` to `.env`. Never commit `.env`.
 | `npm run dev` | Server on :4000 (tsx watch) + client on :5173 (Vite, proxies `/api` and `/socket.io`) |
 | `npm run build` then `npm start` | Production: one Node service on :4000 serves the API, Socket.io and the built client (login cookie is `Secure`: use `localhost` or HTTPS) |
 | `npm run secrets` | Replace the example `JWT_SECRET` / `DEVICE_SALT` in `.env` with strong random values |
+| `npm run doctor` | Checks Node, `.env`, Docker and the database login, and says exactly what to fix (read-only) |
 | `npm run dev:host -w client` | Client reachable on your Wi-Fi at `http://<laptop-ip>:5173` (run the server with `npm run dev -w server`) |
 | `npm run db:migrate` / `db:deploy` / `db:seed` / `db:reset` | Prisma: create/update tables, deploy migrations, demo data, reset (loads the root `.env`) |
 | `npm run typecheck` | TypeScript on shared, server and client |
@@ -326,6 +327,7 @@ Every push to the deployed branch redeploys automatically. Free-plan limits: the
 | "Can't reach the database. Start Docker Desktop…" | Same: start Docker Desktop, then `docker compose up -d` |
 | `P1000: Authentication failed … credentials for getit are not valid` on `db:migrate` / `db:seed` | Another PostgreSQL installed on the computer is using port 5432, so the app reaches it instead of Docker's. Either stop it (PowerShell as admin: `Get-Service *postgres*`, then `Stop-Service <its name>`), or in `.env` set `DB_PORT=5433` and change `5432` to `5433` in `DATABASE_URL` and `TEST_DATABASE_URL`, then `docker compose up -d`. If the database password was changed earlier: `docker compose down -v` then `docker compose up -d` (deletes the local data) |
 | "The database tables are missing or out of date" | `npm run db:migrate` |
+| `P1000: Authentication failed` on `npm run db:migrate` | Run `npm run doctor`: usually another PostgreSQL on the computer uses port 5432 (use `DB_PORT=5433` and port 5433 in both URLs in `.env`), or an old Docker database (`docker compose down -v`, then `docker compose up -d`) |
 | Login says the account doesn't exist | `npm run db:seed` (demo account) or create an account |
 | Port 5173 / 4000 already in use | Another `npm run dev` is running — close that terminal |
 | AI buttons don't appear | `GEMINI_API_KEY` is empty or the server wasn't restarted after editing `.env` |

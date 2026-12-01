@@ -92,12 +92,15 @@ test('seeded demo account logs in and sees last week’s lecture', async ({ page
     .click();
   await expect(page.getByRole('heading', { name: 'ITCS 444 — Mobile Development' })).toBeVisible();
   await page.getByRole('tab', { name: /^Past/ }).click();
-  await expect(
-    page
-      .getByRole('list', { name: 'Sessions' })
-      .getByRole('link', { name: /Linear regression and correlation/ })
-      .last(),
-  ).toBeVisible();
+  const lecture = page
+    .getByRole('list', { name: 'Sessions' })
+    .getByRole('link', { name: /Linear regression and correlation/ })
+    .last();
+  await expect(lecture).toBeVisible();
+  // It opens like any past lecture (its code must be a valid join code), with its results to download.
+  await lecture.click();
+  await expect(page).toHaveURL(/\/s\/[A-Z2-9]{5}\/host$/);
+  await expect(page.getByRole('button', { name: /Download results/ })).toBeVisible();
 });
 
 test('wrong password shows one generic error', async ({ page }) => {

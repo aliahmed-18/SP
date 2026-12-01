@@ -3,6 +3,7 @@
 // Sessions the demo account created during rehearsals are left alone.
 import { createHash } from 'node:crypto';
 import bcrypt from 'bcryptjs';
+import { isValidJoinCode } from '@getit/shared';
 import { prisma } from '../src/db';
 
 // The demo password: DEMO_PASSWORD if set. Locally it defaults to the documented one; in production the
@@ -15,7 +16,10 @@ const ID = {
   session: '00000000-0000-4000-8000-000000000002',
   part: '00000000-0000-4000-8000-000000000003',
 };
-const SEED_CODE = 'DEMO2'; // only ever ENDED, so it never blocks a live code
+// A real join code (the host page validates it: no O, 0, I or 1). Only ever ENDED and ended a week ago, so it
+// never blocks a live code and never shows to phones; the dashboard opens it like any past lecture.
+const SEED_CODE = 'PAST2';
+if (!isValidJoinCode(SEED_CODE)) throw new Error(`[seed] ${SEED_CODE} is not a valid join code`);
 
 // Fake, clearly-seeded device hashes (no real device ever produces these).
 const devices = Array.from({ length: 40 }, (_, i) =>
@@ -63,7 +67,7 @@ async function main() {
       startedAt,
       endedAt,
       participants: {
-        create: devices.slice(0, 38).map((deviceHash) => ({ deviceHash, joinedAt: startedAt })),
+        create: devices.map((deviceHash) => ({ deviceHash, joinedAt: startedAt })), // 40: every device that answers below
       },
       parts: { create: { id: ID.part, number: 1, flaggedCount: 1, createdAt: startedAt } },
     },
@@ -218,7 +222,7 @@ async function main() {
         [1, 28, 5],
         [2, 2, 2],
       ]),
-    }, // 87.5 %
+    }, // 33 of 38 (two left before round 2)
     {
       activityId: tf.id,
       round: 1,

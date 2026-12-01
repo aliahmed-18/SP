@@ -5,7 +5,7 @@ window.GETIT_SITE = {
   email: '[info@yourdomain.com]',
 
   // The live Getit app (Render address), e.g. 'https://getit-xxxx.onrender.com'
-  appUrl: '[https://your-app.onrender.com]',
+  appUrl: 'https://getit-0hm2.onrender.com',
 
   // Optional: the public GitHub repository. Leave '' to hide the link.
   repoUrl: '',

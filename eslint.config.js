@@ -29,7 +29,7 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   {
-    files: ['client/**/*.{ts,tsx}', 'client/public/**/*.js'],
+    files: ['client/**/*.{ts,tsx}', 'client/public/**/*.js', 'website/**/*.js'],
     languageOptions: { globals: globals.browser },
     plugins: { 'react-hooks': reactHooks, 'react-refresh': reactRefresh },
     rules: {

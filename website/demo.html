@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Demo — Getit</title>
+    <meta name="description" content="Try the live Getit app or watch a full lecture in the demo video." />
+    <meta name="theme-color" content="#0F766E" />
+    <meta property="og:title" content="Demo — Getit" />
+    <meta
+      property="og:description"
+      content="Try the live Getit app or watch a full lecture in the demo video."
+    />
+    <meta property="og:image" content="assets/img/og-image.png" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href="assets/fonts/readex-pro-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <nav class="wrap nav" aria-label="Main">
+        <a class="brand" href="index.html" aria-label="Getit home"
+          ><img src="assets/img/logo.svg" alt="Getit" width="110" height="34"
+        /></a>
+        <button
+          class="menu-btn"
+          type="button"
+          aria-label="Menu"
+          aria-expanded="false"
+          aria-controls="nav-links"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="solutions.html">Solutions</a></li>
+          <li><a href="features.html">Features</a></li>
+          <li><a href="demo.html" aria-current="page">Demo</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <a class="btn btn-primary nav-cta" href="demo.html">Try the demo</a>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="page-hero">
+        <div class="wrap">
+          <span class="eyebrow">Demo</span>
+          <h1>Try Getit yourself</h1>
+          <p class="lead">
+            Use the live app on your laptop and join from your own phone, or watch a lecture from start to
+            finish in the video.
+          </p>
+          <div class="btn-row">
+            <a class="btn btn-primary" data-app-url href="#" target="_blank" rel="noopener"
+              ><svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polygon points="6 3 20 12 6 21 6 3" />
+              </svg>
+              Open the live app</a
+            ><a class="btn btn-ghost" href="#video">Watch the video</a>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow">Live demo</span>
+            <h2>Run a lecture in two minutes</h2>
+          </div>
+          <div class="grid grid-3 steps">
+            <div class="step">
+              <h3>Open the app on a laptop</h3>
+              <p class="muted">
+                Go to
+                <a data-app-url href="#" target="_blank" rel="noopener"
+                  ><span data-app-host>the live app</span></a
+                >, create an instructor account (free) and press <b>Start session</b>.
+              </p>
+            </div>
+            <div class="step">
+              <h3>Join from your phone</h3>
+              <p class="muted">
+                Press <b>Start presenting</b>, then scan the QR code with your phone — or type the five-letter
+                code on the home page.
+              </p>
+            </div>
+            <div class="step">
+              <h3>Ask and answer</h3>
+              <p class="muted">
+                Send a question from the phone, add a Quick Check on the laptop, press → to launch it, answer
+                on the phone, and reveal.
+              </p>
+            </div>
+          </div>
+          <p class="muted" style="margin-top: 28px">
+            Tip: the free hosting sleeps when nobody uses it — the first visit can take up to a minute to wake
+            it up.
+          </p>
+        </div>
+      </section>
+
+      <section class="alt" id="video">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow">Video</span>
+            <h2>A full lecture in one minute</h2>
+            <p class="lead">Instructor, projector and students — recorded from the real app.</p>
+          </div>
+          <div class="video">
+            <video
+              controls
+              preload="metadata"
+              poster="assets/img/demo-poster.jpg"
+              src="assets/demo.mp4"
+            >
+              Your browser cannot play this video.
+            </video>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow">Screens</span>
+            <h2>What students see</h2>
+          </div>
+          <div class="gallery">
+            <figure>
+              <img src="assets/img/phone-ask.webp" alt="" loading="lazy" width="600" height="1021" />
+              <figcaption>Joined — ask anything</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/img/phone-confidence.webp" alt="" loading="lazy" width="600" height="1021" />
+              <figcaption>Answer, then “how sure?”</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/img/phone-got-it.webp" alt="" loading="lazy" width="600" height="1021" />
+              <figcaption>The result after the reveal</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/img/phone-waiting.webp" alt="" loading="lazy" width="600" height="1021" />
+              <figcaption>Waiting for a planned lecture</figcaption>
+            </figure>
+          </div>
+          <div class="section-head" style="margin-top: 72px">
+            <h2>What the class sees on the projector</h2>
+          </div>
+          <div class="grid grid-2">
+            <img
+              class="shot"
+              src="assets/img/projector-welcome.webp"
+              alt="Projector welcome screen with the join code, QR code and joined count"
+              loading="lazy"
+              width="1600"
+              height="900"
+            />
+            <img
+              class="shot"
+              src="assets/img/projector-reveal.webp"
+              alt="Projector showing the correct answer and the explanation"
+              loading="lazy"
+              width="1600"
+              height="900"
+            />
+          </div>
+          <p data-optional style="margin-top: 28px">
+            Source code: <a data-repo href="#" target="_blank" rel="noopener">GitHub repository</a>
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div>
+            <img src="assets/img/logo-white.svg" alt="Getit" width="110" height="34" />
+            <p>
+              Make sure your students get it. Live, anonymous questions and checks of understanding for every
+              lecture — on any phone, with no app and no student accounts.
+            </p>
+          </div>
+          <div>
+            <h3>Product</h3>
+            <ul>
+              <li><a href="solutions.html">Solutions</a></li>
+              <li><a href="features.html">Features</a></li>
+              <li><a href="demo.html">Demo</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Company</h3>
+            <ul>
+              <li><a href="about.html">About us</a></li>
+              <li><a href="contact.html">Contact</a></li>
+              <li><a data-email href="contact.html"></a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="copy">© <span data-year>2026</span> Getit. Made in Bahrain.</p>
+      </div>
+    </footer>
+    <script src="site.config.js"></script>
+    <script src="assets/main.js"></script>
+  </body>
+</html>

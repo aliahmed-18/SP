@@ -17,6 +17,15 @@ services:
     buildCommand: npm ci --include=dev && npm run build && npm run db:deploy && npm run db:seed
     startCommand: npm start
     healthCheckPath: /api/health
+    # Redeploy only when the app changes — not for website/, report/ or docs/ edits.
+    buildFilter:
+      paths:
+        - client/**
+        - server/**
+        - shared/**
+        - package.json
+        - package-lock.json
+        - render.yaml
     envVars:
       - key: NODE_VERSION
         value: '22'

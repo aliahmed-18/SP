@@ -2,7 +2,7 @@
 // Replace the values in [square brackets]. Leave LinkedIn as '' to hide that button.
 window.GETIT_SITE = {
   // Your domain email (must match the custom domain), e.g. 'info@getit-class.com'
-  email: '[info@yourdomain.com]',
+  email: 'getit1212026@gmail.com',
 
   // The live Getit app (Render address), e.g. 'https://getit-xxxx.onrender.com'
   appUrl: 'https://getit-0hm2.onrender.com',

@@ -12,10 +12,10 @@ window.GETIT_SITE = {
 
   // The team — name, role, LinkedIn profile URL.
   team: [
-    { name: '[Member 1 name]', role: 'Platform & real-time engine', linkedin: '' },
-    { name: '[Member 2 name]', role: 'Instructor experience', linkedin: '' },
-    { name: '[Member 3 name]', role: 'Student experience', linkedin: '' },
-    { name: '[Member 4 name]', role: 'Projector, Q&A and documentation', linkedin: '' },
+    { name: 'Ali', role: 'Platform and real-time engine development', linkedin: '' },
+    { name: 'Faris', role: 'Architecture & UX', linkedin: '' },
+    { name: 'Duaij', role: 'Research, documentation & QA', linkedin: '' },
+    { name: 'Anwar', role: 'Marketing & Business', linkedin: '' },
   ],
 
   // Company LinkedIn page (optional).

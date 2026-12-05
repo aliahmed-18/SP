@@ -109,7 +109,13 @@ export const claudeClient: AiClient = async ({ system, prompt, schema }) => {
     );
     throw aiFailed();
   }
-  console.log(`[getit] AI ${message.model} answered in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+  // Token use per call, so the team can see in the logs what each AI action really costs.
+  const u = message.usage;
+  console.log(
+    `[getit] AI ${message.model} answered in ${((Date.now() - started) / 1000).toFixed(1)} s` +
+      ` · tokens in ${u.input_tokens} / out ${u.output_tokens}` +
+      (u.cache_read_input_tokens ? ` / cache-read ${u.cache_read_input_tokens}` : ''),
+  );
   if (message.stop_reason === 'refusal' || message.stop_reason === 'max_tokens') {
     console.error(`[getit] Claude stopped: ${message.stop_reason}`);
     throw aiFailed();

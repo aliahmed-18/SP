@@ -29,12 +29,23 @@ export const aiTimeout = () =>
   new HttpError(504, 'AI_TIMEOUT', 'The AI took too long. Try again, or carry on by hand.');
 export const aiFailed = () =>
   new HttpError(502, 'AI_FAILED', "The AI couldn't help this time. Try again, or carry on by hand.");
-const aiKey = () =>
-  new HttpError(
-    502,
-    'AI_KEY',
-    "The AI key isn't valid. Check GEMINI_API_KEY in .env, then restart the server. You can carry on by hand.",
-  );
+/**
+ * Google answers 400/401/403 for several different key problems. Say which one, so the team can fix it in
+ * the hosting dashboard (Render → Environment) or Google AI Studio. Never forwards Google's raw text.
+ */
+export function geminiKeyProblem(detail: string): string {
+  if (/leaked/i.test(detail))
+    return 'Google blocked this Gemini key because it was published (leaked). Create a new key in Google AI Studio.';
+  if (/expired/i.test(detail)) return 'This Gemini key has expired. Create a new key in Google AI Studio.';
+  if (/referer|referrer|ip address|android|ios app/i.test(detail))
+    return 'This Gemini key is restricted to websites/apps. In Google Cloud → Credentials, set "Application restrictions" to None.';
+  if (/SERVICE_DISABLED|has not been used in project|is disabled|API_KEY_SERVICE_BLOCKED/i.test(detail))
+    return 'The Gemini API is not enabled for this key. Create the key in Google AI Studio (aistudio.google.com/apikey).';
+  if (/location is not supported/i.test(detail)) return "Gemini isn't available from this server's region.";
+  return "The Gemini key isn't valid. Copy it again from Google AI Studio into GEMINI_API_KEY (no quotes), then restart.";
+}
+const aiKey = (detail: string) =>
+  new HttpError(502, 'AI_KEY', `${geminiKeyProblem(detail)} You can carry on by hand.`);
 
 function body({ system, prompt, schema }: AiRequest) {
   return JSON.stringify({
@@ -131,8 +142,12 @@ export const geminiClient: AiClient = async (req) => {
     // Log the provider's message for the team; never forward it (it can mention the key or quota).
     const detail = (await res.text().catch(() => '')).slice(0, 1000);
     console.error(`[getit] AI error ${res.status} (${model}): ${detail.slice(0, 500)}`);
-    if (res.status === 401 || res.status === 403 || /API_KEY_INVALID|API key not valid/i.test(detail))
-      throw aiKey();
+    if (
+      res.status === 401 ||
+      res.status === 403 ||
+      /API_KEY_INVALID|API key not valid|API key expired|location is not supported/i.test(detail)
+    )
+      throw aiKey(detail);
     if (res.status === 429) {
       // Free tier: a per-minute limit passes if we wait a little; a daily one doesn't. Then try the next
       // model, which has its own (larger, for Flash-Lite) allowance.

@@ -40,4 +40,4 @@ export const aiApi = {
 
 /** Shown wherever text leaves for the AI service (honest + what professors will ask about). */
 export const AI_PRIVACY_NOTE =
-  'Text is sent to Google Gemini without any student identity. Nothing changes until you confirm.';
+  'Text is sent to the AI service (Anthropic Claude or Google Gemini) without any student identity. Nothing changes until you confirm.';

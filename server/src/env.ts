@@ -6,6 +6,20 @@ import { z } from 'zod';
 const rootEnv = fileURLToPath(new URL('../../.env', import.meta.url));
 if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
 
+/**
+ * API keys get pasted in many shapes ("key", 'key', GEMINI_API_KEY=key, with spaces or a new line).
+ * Keep only the key itself, so a copy-paste mistake in the hosting dashboard doesn't look like a bad key.
+ */
+export function cleanKey(v: string | undefined): string | undefined {
+  const k = (v ?? '')
+    .trim()
+    .replace(/^[A-Z_]+_API_KEY\s*=\s*/, '')
+    .replace(/^(['"`])(.*)\1$/, '$2')
+    .trim();
+  return k || undefined;
+}
+const apiKey = z.string().optional().transform(cleanKey);
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
@@ -13,8 +27,18 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(16, 'JWT_SECRET must be at least 16 characters'),
   DEVICE_SALT: z.string().min(16, 'DEVICE_SALT must be at least 16 characters'),
   CLIENT_ORIGIN: z.string().url().default('http://localhost:5173'),
-  /** Optional (stretch): enables the AI helpers. Empty = AI buttons hidden, everything else works. */
-  GEMINI_API_KEY: z.string().trim().optional(),
+  /**
+   * Optional (stretch): the AI helpers. Claude is used first when ANTHROPIC_API_KEY is set; Gemini is the
+   * backup (or the only engine). No key at all = AI buttons hidden, everything else works.
+   */
+  ANTHROPIC_API_KEY: apiKey,
+  /** Empty = claude-opus-5-5. */
+  CLAUDE_MODEL: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || 'claude-opus-5-5'),
+  GEMINI_API_KEY: apiKey,
   /** End-to-end tests only: a fake AI instead of Gemini. Refused in production. */
   AI_FAKE: z
     .string()

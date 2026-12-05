@@ -41,8 +41,10 @@ services:
         generateValue: true
       - key: DEMO_PASSWORD
         sync: false # Render asks for it once: the password of the demo account demo@getit.app
+      - key: ANTHROPIC_API_KEY
+        sync: false # optional: the Claude key (used first for the AI helpers)
       - key: GEMINI_API_KEY
-        sync: false # optional: leave empty to hide the AI helpers
+        sync: false # optional: the Gemini key (backup); no key at all hides the AI helpers
 
 databases:
   - name: getit-db

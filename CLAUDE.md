@@ -27,7 +27,7 @@ There is an earlier MVP (built with Lovable + Supabase). We are **rebuilding fro
 | Validation | Zod — schemas live in `shared/` and are used by both client and server |
 | Auth | Instructors only: email + password (bcrypt) → JWT (httpOnly cookie for REST, token in Socket.io handshake `auth`) |
 | Tests | Vitest (unit, shared + server), Playwright (one end-to-end demo flow) |
-| Other libs | `qrcode` (QR), `recharts` (charts), `sonner` (toasts), `@fontsource-variable/readex-pro` (font), `html-to-image` (Take-away PNG) |
+| Other libs | `qrcode` (QR), `recharts` (charts), `sonner` (toasts), `@fontsource-variable/readex-pro` (font), `html-to-image` (Take-away PNG), `@anthropic-ai/sdk` (optional AI, Gemini as backup) |
 | Local DB | `docker-compose.yml` with Postgres 16 |
 
 ## 3. Folder structure

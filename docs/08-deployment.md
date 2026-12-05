@@ -9,7 +9,8 @@ DATABASE_URL=postgresql://getit:getit@localhost:5432/getit
 JWT_SECRET=change-me-to-a-long-random-string
 DEVICE_SALT=change-me-to-another-long-random-string
 CLIENT_ORIGIN=http://localhost:5173
-# optional stretch
+# optional stretch (Claude first, Gemini backup)
+ANTHROPIC_API_KEY=
 GEMINI_API_KEY=
 ```
 Validate with zod in `server/src/env.ts`; crash on start with a clear message if something is missing.

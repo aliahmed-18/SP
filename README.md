@@ -66,7 +66,7 @@ AI generation from uploaded slides · Group with AI · Grade with AI (one activi
 - **Stealth moderation:** inappropriate questions/answers (Arabic, English, Arabizi) are silently dropped — the student sees the same "sent" message; only a *Flagged* count goes up.
 - **Limits:** questions up to 300 characters, at least 5 s apart, at most 40 per phone per session.
 - Sessions end automatically after **6 hours**; a published Take-away is visible for **24 hours** after the lecture.
-- **AI:** only question / slide / answer **text** is sent to Google Gemini — never an identity. AI output is re-checked by the server and is never shown to students before the instructor confirms it.
+- **AI:** only question / slide / answer **text** is sent to the AI (Anthropic Claude, or Google Gemini as the backup) — never an identity. AI output is re-checked by the server and is never shown to students before the instructor confirms it.
 
 ---
 
@@ -207,10 +207,19 @@ Then restart the app and log in again. Do this **before** a lecture, not during 
 Without a key, the AI buttons are hidden and everything else works.
 
 ### Set up
-1. Get a free key at **[Google AI Studio](https://aistudio.google.com)** → *Get API key* → *Create API key*.
-2. Put it in `.env`: `GEMINI_API_KEY=your-key` (never commit `.env`, never paste the key in chats).
-3. Leave `GEMINI_MODEL=` empty (default `gemini-flash-latest`, Google's alias for its newest Flash model — pinned versions get retired; `gemini-2.5-flash` shuts down on 2026-12-01).
-4. Restart `npm run dev`.
+Getit uses **Claude** when `ANTHROPIC_API_KEY` is set and falls back to **Gemini** if Claude fails (bad key, credits used up, outage). Either key alone also works.
+
+**Claude (recommended):**
+1. In **[console.anthropic.com](https://console.anthropic.com)**: *Billing* → buy prepaid credits, then *API keys* → *Create key*.
+2. Put it in `.env`: `ANTHROPIC_API_KEY=sk-ant-…` (never commit `.env`, never paste the key in chats). On Render: service → *Environment* → `ANTHROPIC_API_KEY`.
+3. Leave `CLAUDE_MODEL=` empty (default `claude-opus-5-5`).
+
+**Gemini (free backup):**
+1. Get a free key at **[Google AI Studio](https://aistudio.google.com/apikey)** → *Create API key*.
+2. Put it in `.env`: `GEMINI_API_KEY=your-key`.
+3. Leave `GEMINI_MODEL=` empty (default `gemini-flash-latest`, Google's alias for its newest Flash model — pinned versions get retired).
+
+Then restart `npm run dev` (on Render, saving the environment redeploys by itself). Paste the key only; quotes, spaces or a `NAME=` prefix are removed automatically.
 
 > **Free tier limits:** the free key allows only a few requests a minute and a daily quota. Getit waits and retries, then falls back to `gemini-flash-lite-latest` (its own allowance). For the real presentation, consider enabling billing on the key in Google AI Studio to lift the limits (check current prices there first).
 
@@ -224,7 +233,7 @@ Without a key, the AI buttons are hidden and everything else works.
 | Activities list | **Grade all with AI** | Grades every closed Explain's untagged answers in the background, with **Undo**. |
 | Take-away editor | **AI draft key points** | 3–5 key points from what happened in class, to edit before publishing. |
 
-How it stays fast and reliable: generation runs on the server (close the dialog, present, even reload the page — nothing is lost), up to 2 requests run in parallel, each draft is saved the moment it arrives, a 150-second timeout with readable errors ("…carry on by hand"), and every AI answer is re-validated by the server. The server log prints one line per call, e.g. `[getit] AI gemini-flash-latest answered in 9.4 s`.
+How it stays fast and reliable: generation runs on the server (close the dialog, present, even reload the page — nothing is lost), up to 2 requests run in parallel, each draft is saved the moment it arrives, a 150-second timeout with readable errors ("…carry on by hand"), and every AI answer is re-validated by the server. The server log prints one line per call, e.g. `[getit] AI claude-opus-5-5 answered in 9.4 s`, and the real reason when a call fails.
 
 ---
 
@@ -241,7 +250,9 @@ Copy `.env.example` to `.env`. Never commit `.env`.
 | `JWT_SECRET` | ✅ | Signs instructor logins — **replace the example** (`npm run secrets`) before going online |
 | `DEVICE_SALT` | ✅ | Salt for anonymous device hashes — **replace the example** before going online |
 | `CLIENT_ORIGIN` | — | Dev client address (default `http://localhost:5173`) |
-| `GEMINI_API_KEY` | optional | Enables the AI helpers |
+| `ANTHROPIC_API_KEY` | optional | Claude key: the AI helpers use Claude first |
+| `CLAUDE_MODEL` | optional | Empty = `claude-opus-5-5` |
+| `GEMINI_API_KEY` | optional | Gemini key: the backup (or the only engine) |
 | `GEMINI_MODEL` | optional | Empty = `gemini-flash-latest` |
 | `DEMO_PASSWORD` | in production | Password of the demo account (`npm run db:seed`); locally empty = `getit-demo-2026` |
 | `AI_FAKE` | tests only | `1` = a fake AI for the end-to-end tests (ignored in production) |
@@ -310,7 +321,7 @@ The code lives on GitHub; **Render** runs it (GitHub Pages can't: Getit needs a 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/aliahmed-18/SP)
 
 1. Click the button (or in Render: **New → Blueprint** → pick this repository). Sign in with GitHub and allow Render to read the repository.
-2. Render asks for two values: `DEMO_PASSWORD` (your own password for the demo account `demo@getit.app`) and `GEMINI_API_KEY` (optional — leave empty to hide the AI helpers). Click **Apply**.
+2. Render asks for two values: `DEMO_PASSWORD` (your own password for the demo account `demo@getit.app`) and the optional AI keys `ANTHROPIC_API_KEY` (Claude) and `GEMINI_API_KEY` (Gemini) — leave both empty to hide the AI helpers. Click **Apply**.
 3. Wait for the first deploy (a few minutes), then open the address Render shows, e.g. `https://getit-xxxx.onrender.com`. Log in as `demo@getit.app` with your `DEMO_PASSWORD`, or create an account.
 4. Check it: `npm run smoke -- https://getit-xxxx.onrender.com`, then join from a phone on mobile data.
 
@@ -329,9 +340,11 @@ Every push to the deployed branch redeploys automatically. Free-plan limits: the
 | "The database tables are missing or out of date" | `npm run db:migrate` |
 | Login says the account doesn't exist | `npm run db:seed` (demo account) or create an account |
 | Port 5173 / 4000 already in use | Another `npm run dev` is running — close that terminal |
-| AI buttons don't appear | `GEMINI_API_KEY` is empty or the server wasn't restarted after editing `.env` |
+| AI buttons don't appear | Both `ANTHROPIC_API_KEY` and `GEMINI_API_KEY` are empty, or the server wasn't restarted after editing `.env` |
 | "The AI is busy right now (free limit reached)" / "Today's free AI limit is used up" | Free-tier Gemini quota: wait a minute / until tomorrow, or enable billing on the key |
-| "The AI key isn't valid" | Check `GEMINI_API_KEY` in `.env`, restart |
+| "The Claude key isn't valid" / "The Gemini key isn't valid" | Copy the key again (only the key) into `.env` or Render → *Environment*, then restart. The message names the exact cause: leaked/blocked key, key restricted to websites, API not enabled, expired |
+| Claude uses a different key than the one in `.env` | A real environment variable wins over `.env`: if `ANTHROPIC_API_KEY` is already set in your system/terminal, remove it there (PowerShell: `Remove-Item Env:ANTHROPIC_API_KEY`) or use the same key |
+| "The Claude credits have run out" | console.anthropic.com → *Billing* → add credits |
 | Phones can't open the QR link | The laptop is on `localhost`: open the deployed https address instead (or your laptop's Wi-Fi address, see [Phones and the QR code](#phones-and-the-qr-code)) |
 
 ---
